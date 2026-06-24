@@ -1,61 +1,50 @@
 import { AppLayout } from "@/components/layout/app-layout";
-import {
-  useGetInsights,
-  useGetTaskSummary,
-} from "@workspace/api-client-react";
-import {
-  Loader2,
-  TrendingUp,
-  TrendingDown,
-  Minus,
-  Lightbulb,
-} from "lucide-react";
+import { useGetInsights, useGetTaskSummary } from "@workspace/api-client-react";
+import { Loader2, TrendingUp, TrendingDown, Minus, Lightbulb } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
 function TrendIcon({ trend }: { trend: string }) {
-  if (trend === "improving") return <TrendingUp className="h-4 w-4 text-success" strokeWidth={2} />;
-  if (trend === "declining") return <TrendingDown className="h-4 w-4 text-destructive" strokeWidth={2} />;
-  return <Minus className="h-4 w-4 text-muted-foreground" />;
+  if (trend === "improving")
+    return <TrendingUp className="h-3.5 w-3.5 text-success" strokeWidth={2} />;
+  if (trend === "declining")
+    return <TrendingDown className="h-3.5 w-3.5 text-destructive" strokeWidth={2} />;
+  return <Minus className="h-3.5 w-3.5 text-muted-foreground/50" />;
 }
 
 function ScoreRing({ score }: { score: number }) {
-  const radius = 52;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (score / 100) * circumference;
-  const strokeColor =
+  const r = 52;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (score / 100) * circ;
+  const stroke =
     score >= 75
-      ? "hsl(152 36% 42%)"
+      ? "hsl(152 38% 40%)"
       : score >= 50
-      ? "hsl(38 66% 52%)"
-      : "hsl(0 52% 48%)";
+      ? "hsl(38 65% 50%)"
+      : "hsl(0 55% 48%)";
 
   return (
     <div className="relative inline-flex items-center justify-center">
-      <svg width="132" height="132" className="-rotate-90" aria-hidden>
+      <svg width="128" height="128" className="-rotate-90" aria-hidden>
         <circle
-          cx="66"
-          cy="66"
-          r={radius}
-          stroke="hsl(220 10% 15%)"
-          strokeWidth="7"
-          fill="none"
+          cx="64" cy="64" r={r}
+          stroke="hsl(220 12% 14%)"
+          strokeWidth="6" fill="none"
         />
         <circle
-          cx="66"
-          cy="66"
-          r={radius}
-          stroke={strokeColor}
-          strokeWidth="7"
-          fill="none"
-          strokeDasharray={circumference}
+          cx="64" cy="64" r={r}
+          stroke={stroke}
+          strokeWidth="6" fill="none"
+          strokeDasharray={circ}
           strokeDashoffset={offset}
           strokeLinecap="round"
-          style={{ transition: "stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1)" }}
+          style={{
+            transition: "stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1)",
+          }}
         />
       </svg>
       <div className="absolute text-center">
-        <div className="text-2xl font-semibold tabular-nums">{score}</div>
-        <div className="text-xs text-muted-foreground mt-0.5">/ 100</div>
+        <div className="text-[26px] font-light tabular-nums leading-none">{score}</div>
+        <div className="text-[10px] text-muted-foreground/40 mt-0.5">/100</div>
       </div>
     </div>
   );
@@ -64,51 +53,51 @@ function ScoreRing({ score }: { score: number }) {
 export default function Insights() {
   const { data: insights, isLoading: loadingInsights } = useGetInsights();
   const { data: summary, isLoading: loadingSummary } = useGetTaskSummary();
-
   const isLoading = loadingInsights || loadingSummary;
+
+  const trendColor =
+    insights?.weeklyTrend === "improving"
+      ? "text-success"
+      : insights?.weeklyTrend === "declining"
+      ? "text-destructive"
+      : "text-muted-foreground/60";
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-7">
 
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Insights</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Your productivity at a glance
+          <p className="text-xs font-medium tracking-widest uppercase text-muted-foreground/60 mb-2">
+            Analytics
           </p>
+          <h1 className="text-[28px] font-light tracking-tight">Insights</h1>
         </div>
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-3">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">Generating insights...</p>
+          <div className="flex flex-col items-center justify-center py-28 gap-3">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground/40" />
+            <p className="text-[13px] text-muted-foreground/50">Generating insights...</p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3.5">
 
             {/* Score hero */}
-            <div className="rounded-xl border border-border bg-card p-6">
-              <div className="flex flex-col sm:flex-row items-center gap-6">
+            <div className="surface-elevated rounded-xl p-6">
+              <div className="flex flex-col sm:flex-row items-center gap-7">
                 <ScoreRing score={insights?.productivityScore ?? 0} />
                 <div className="flex-1 text-center sm:text-left">
-                  <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1.5">
+                  <p className="text-[10px] font-medium text-muted-foreground/50 uppercase tracking-widest mb-3">
                     Productivity score
                   </p>
                   <div className="flex items-center justify-center sm:justify-start gap-2 mb-3">
                     <TrendIcon trend={insights?.weeklyTrend ?? "stable"} />
-                    <span className={`text-sm font-medium capitalize ${
-                      insights?.weeklyTrend === "improving"
-                        ? "text-success"
-                        : insights?.weeklyTrend === "declining"
-                        ? "text-destructive"
-                        : "text-muted-foreground"
-                    }`}>
+                    <span className={`text-[13px] font-medium capitalize ${trendColor}`}>
                       {insights?.weeklyTrend ?? "Stable"}
                     </span>
-                    <span className="text-muted-foreground text-sm">this week</span>
+                    <span className="text-[13px] text-muted-foreground/40">this week</span>
                   </div>
                   {insights?.aiSummary && (
-                    <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
+                    <p className="text-[13px] text-muted-foreground/60 leading-relaxed max-w-xs">
                       {insights.aiSummary}
                     </p>
                   )}
@@ -116,87 +105,83 @@ export default function Insights() {
               </div>
             </div>
 
-            {/* Stats */}
+            {/* Stats row */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="rounded-xl border border-border bg-card px-4 py-4">
-                <div className="text-2xl font-semibold tabular-nums text-success">
-                  {insights?.completedThisWeek ?? 0}
+              {[
+                { label: "Done this week", value: insights?.completedThisWeek ?? 0, accent: "text-success" },
+                { label: "Total tasks",    value: summary?.total ?? 0,              accent: "text-foreground" },
+                { label: "Completion",     value: `${summary?.completionRate ?? 0}%`, accent: "text-foreground" },
+                { label: "Avg. completion", value: insights?.averageCompletionTime ?? "—", accent: "text-foreground", sm: true },
+              ].map((s) => (
+                <div key={s.label} className="surface-elevated rounded-xl px-4 py-4">
+                  <div className={`${s.sm ? "text-[17px]" : "text-[22px]"} font-light tabular-nums leading-tight ${s.accent}`}>
+                    {s.value}
+                  </div>
+                  <div className="text-[10px] font-medium text-muted-foreground/40 uppercase tracking-widest mt-2">
+                    {s.label}
+                  </div>
                 </div>
-                <div className="text-xs text-muted-foreground mt-1">Done this week</div>
-              </div>
-              <div className="rounded-xl border border-border bg-card px-4 py-4">
-                <div className="text-2xl font-semibold tabular-nums">
-                  {summary?.total ?? 0}
-                </div>
-                <div className="text-xs text-muted-foreground mt-1">Total tasks</div>
-              </div>
-              <div className="rounded-xl border border-border bg-card px-4 py-4">
-                <div className="text-2xl font-semibold tabular-nums">
-                  {summary?.completionRate ?? 0}%
-                </div>
-                <div className="text-xs text-muted-foreground mt-1">Completion rate</div>
-              </div>
-              <div className="rounded-xl border border-border bg-card px-4 py-4">
-                <div className="text-lg font-semibold">
-                  {insights?.averageCompletionTime ?? "—"}
-                </div>
-                <div className="text-xs text-muted-foreground mt-1">Avg. completion</div>
-              </div>
+              ))}
             </div>
 
-            {/* Progress bar */}
-            <div className="rounded-xl border border-border bg-card px-5 py-4">
-              <div className="flex justify-between text-sm mb-3">
-                <span className="text-muted-foreground">Overall progress</span>
-                <span className="font-medium tabular-nums">
+            {/* Progress breakdown */}
+            <div className="surface-elevated rounded-xl px-6 py-5">
+              <div className="flex justify-between items-center mb-4">
+                <p className="text-[10px] font-medium text-muted-foreground/50 uppercase tracking-widest">
+                  Overall progress
+                </p>
+                <span className="text-[12px] text-muted-foreground/50 tabular-nums font-medium">
                   {summary?.completed ?? 0} / {summary?.total ?? 0}
                 </span>
               </div>
-              <Progress value={summary?.completionRate ?? 0} className="h-1.5" />
-              <div className="flex gap-6 mt-4 pt-4 border-t border-border">
-                <div>
-                  <div className="text-sm font-semibold text-success tabular-nums">
-                    {summary?.completed ?? 0}
+              <Progress value={summary?.completionRate ?? 0} className="h-[2px]" />
+              <div className="flex gap-8 mt-5 pt-5 border-t border-border/60">
+                {[
+                  { label: "Done",    value: summary?.completed ?? 0, color: "text-success" },
+                  { label: "Pending", value: summary?.pending ?? 0,   color: "text-foreground" },
+                  { label: "Overdue", value: summary?.overdue ?? 0,   color: (summary?.overdue ?? 0) > 0 ? "text-destructive" : "text-foreground" },
+                ].map((s) => (
+                  <div key={s.label}>
+                    <div className={`text-[18px] font-light tabular-nums ${s.color}`}>
+                      {s.value}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground/40 uppercase tracking-widest mt-1">
+                      {s.label}
+                    </div>
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">Done</div>
-                </div>
-                <div>
-                  <div className="text-sm font-semibold tabular-nums">
-                    {summary?.pending ?? 0}
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">Pending</div>
-                </div>
-                <div>
-                  <div className={`text-sm font-semibold tabular-nums ${
-                    (summary?.overdue ?? 0) > 0 ? "text-destructive" : ""
-                  }`}>
-                    {summary?.overdue ?? 0}
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">Overdue</div>
-                </div>
-                <div className="ml-auto">
-                  <div className="text-sm font-semibold capitalize">
+                ))}
+                <div className="ml-auto text-right">
+                  <div className="text-[14px] font-medium capitalize text-foreground/80">
                     {insights?.consistency ?? "—"}
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">Consistency</div>
+                  <div className="text-[10px] text-muted-foreground/40 uppercase tracking-widest mt-1">
+                    Consistency
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Suggestions */}
             {insights?.suggestions?.length ? (
-              <div className="rounded-xl border border-border bg-card p-5">
-                <div className="flex items-center gap-2 mb-4">
-                  <Lightbulb className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
-                  <p className="text-sm font-medium">Suggestions</p>
+              <div className="surface-elevated rounded-xl p-5">
+                <div className="flex items-center gap-2 mb-5">
+                  <Lightbulb
+                    className="h-3.5 w-3.5 text-muted-foreground/40"
+                    strokeWidth={1.75}
+                  />
+                  <p className="text-[10px] font-semibold text-muted-foreground/50 uppercase tracking-widest">
+                    Suggestions
+                  </p>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {insights.suggestions.map((s, i) => (
-                    <div key={i} className="flex gap-3">
-                      <span className="flex-shrink-0 w-5 h-5 rounded-full bg-foreground/8 text-muted-foreground text-xs flex items-center justify-center font-medium mt-0.5">
+                    <div key={i} className="flex gap-4">
+                      <span className="flex-shrink-0 w-5 h-5 rounded-full border border-border text-[10px] text-muted-foreground/40 flex items-center justify-center font-medium mt-[1px]">
                         {i + 1}
                       </span>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{s}</p>
+                      <p className="text-[13px] text-muted-foreground/60 leading-relaxed">
+                        {s}
+                      </p>
                     </div>
                   ))}
                 </div>

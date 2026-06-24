@@ -5,20 +5,14 @@ import {
   useAnalyzeTask,
   getAnalyzeTaskQueryKey,
 } from "@workspace/api-client-react";
-import {
-  Brain,
-  Loader2,
-  ChevronRight,
-  Clock,
-  ListChecks,
-} from "lucide-react";
+import { Brain, Loader2, ChevronRight, Clock, ListChecks } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
 const priorityDot: Record<string, string> = {
   critical: "bg-destructive",
-  high: "bg-warning",
-  medium: "bg-foreground/30",
-  low: "bg-muted-foreground/30",
+  high:     "bg-warning",
+  medium:   "bg-primary/50",
+  low:      "bg-muted-foreground/30",
 };
 
 const urgencyColor: Record<string, string> = {
@@ -54,38 +48,40 @@ export default function Analysis() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-7">
 
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Analysis</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Select a task for an AI-generated breakdown
+          <p className="text-xs font-medium tracking-widest uppercase text-muted-foreground/60 mb-2">
+            AI-powered
+          </p>
+          <h1 className="text-[28px] font-light tracking-tight">Analysis</h1>
+          <p className="text-sm text-muted-foreground/70 mt-1.5 leading-relaxed">
+            Select a task for an intelligent breakdown by Gemini
           </p>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-5">
 
-          {/* Task selector */}
+          {/* Task list */}
           <div className="lg:col-span-2">
-            <div className="rounded-xl border border-border bg-card overflow-hidden">
-              <div className="px-4 py-3 border-b border-border">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest">
+            <div className="surface-elevated rounded-xl overflow-hidden">
+              <div className="px-4 py-3 border-b border-border/60">
+                <p className="text-[10px] font-semibold text-muted-foreground/50 uppercase tracking-widest">
                   Pending tasks
                 </p>
               </div>
-
               {loadingTasks ? (
-                <div className="p-4 space-y-2">
+                <div className="p-3 space-y-1.5">
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-10 rounded-lg bg-muted/30 animate-pulse" />
+                    <div key={i} className="h-9 rounded-lg shimmer" />
                   ))}
                 </div>
               ) : !tasks?.length ? (
-                <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
-                  <p className="text-sm text-muted-foreground">No pending tasks</p>
+                <div className="flex items-center justify-center py-10 px-4">
+                  <p className="text-sm text-muted-foreground/50">No pending tasks</p>
                 </div>
               ) : (
-                <div className="divide-y divide-border/50">
+                <div className="divide-y divide-border/40">
                   {tasks.map((task) => {
                     const isSelected = selectedTaskId === task.id;
                     return (
@@ -94,8 +90,8 @@ export default function Analysis() {
                         onClick={() => setSelectedTaskId(task.id)}
                         className={`w-full text-left px-4 py-3 flex items-center gap-3 transition-colors duration-150 ${
                           isSelected
-                            ? "bg-foreground/[0.06]"
-                            : "hover:bg-muted/20"
+                            ? "bg-primary/[0.07]"
+                            : "hover:bg-card/60"
                         }`}
                       >
                         <span
@@ -103,14 +99,20 @@ export default function Analysis() {
                             priorityDot[task.priority] ?? "bg-muted-foreground/30"
                           }`}
                         />
-                        <span className={`flex-1 text-sm truncate ${
-                          isSelected ? "text-foreground font-medium" : "text-muted-foreground"
-                        }`}>
+                        <span
+                          className={`flex-1 text-[13px] truncate ${
+                            isSelected
+                              ? "text-foreground font-medium"
+                              : "text-muted-foreground/80"
+                          }`}
+                        >
                           {task.title}
                         </span>
-                        <ChevronRight className={`h-3.5 w-3.5 flex-shrink-0 transition-colors ${
-                          isSelected ? "text-foreground/60" : "text-muted-foreground/30"
-                        }`} />
+                        <ChevronRight
+                          className={`h-3.5 w-3.5 flex-shrink-0 transition-colors ${
+                            isSelected ? "text-primary/60" : "text-border"
+                          }`}
+                        />
                       </button>
                     );
                   })}
@@ -122,94 +124,135 @@ export default function Analysis() {
           {/* Analysis panel */}
           <div className="lg:col-span-3">
             {!selectedTaskId ? (
-              <div className="flex flex-col items-center justify-center h-72 rounded-xl border border-dashed border-border">
-                <Brain className="h-10 w-10 text-muted-foreground/20 mb-3" strokeWidth={1.5} />
-                <p className="text-muted-foreground font-medium">Select a task</p>
-                <p className="text-sm text-muted-foreground/60 mt-1 text-center max-w-xs">
-                  Gemini will assess urgency, risk, and concrete next steps
+              <div className="flex flex-col items-center justify-center h-72 rounded-xl border border-dashed border-border/50">
+                <Brain
+                  className="h-9 w-9 text-muted-foreground/15 mb-4"
+                  strokeWidth={1.25}
+                />
+                <p className="text-sm font-medium text-muted-foreground/60">
+                  Select a task to analyse
+                </p>
+                <p className="text-[12px] text-muted-foreground/40 mt-1.5 text-center max-w-[220px] leading-relaxed">
+                  Gemini assesses urgency, risk, and concrete next steps
                 </p>
               </div>
             ) : loadingAnalysis ? (
-              <div className="flex flex-col items-center justify-center h-72 rounded-xl border border-border bg-card">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground mb-3" />
-                <p className="text-sm text-muted-foreground">Analyzing...</p>
+              <div className="flex flex-col items-center justify-center h-72 rounded-xl surface-elevated">
+                <Loader2 className="h-5 w-5 animate-spin text-primary/60 mb-3" />
+                <p className="text-[13px] text-muted-foreground/60">
+                  Analysing with Gemini...
+                </p>
               </div>
             ) : analysis ? (
               <div className="space-y-3">
 
-                {/* Header card */}
-                <div className="rounded-xl border border-border bg-card p-5">
-                  <h2 className="font-semibold text-base mb-2">{selectedTask?.title}</h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                {/* Header */}
+                <div className="surface-elevated rounded-xl p-5">
+                  <h2 className="text-[15px] font-semibold tracking-tight mb-2">
+                    {selectedTask?.title}
+                  </h2>
+                  <p className="text-[13px] text-muted-foreground/70 leading-relaxed">
                     {analysis.explanation}
                   </p>
                 </div>
 
-                {/* 2×2 metrics */}
+                {/* Metrics 2×2 */}
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-xs text-muted-foreground mb-2.5">Priority score</p>
-                    <p className="text-xl font-semibold mb-2">{analysis.priorityScore}</p>
-                    <Progress value={analysis.priorityScore} className="h-0.5" />
-                  </div>
-                  <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-xs text-muted-foreground mb-2.5">Completion odds</p>
-                    <p className="text-xl font-semibold mb-2">{analysis.completionProbability}%</p>
-                    <Progress value={analysis.completionProbability} className="h-0.5" />
-                  </div>
-                  <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-xs text-muted-foreground mb-2.5">Urgency</p>
-                    <p className={`text-lg font-semibold capitalize ${urgencyColor[analysis.urgency] ?? ""}`}>
-                      {analysis.urgency}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1 capitalize">
-                      {analysis.difficulty} difficulty
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-border bg-card p-4">
-                    <p className="text-xs text-muted-foreground mb-2.5">Risk</p>
-                    <p className={`text-lg font-semibold capitalize ${riskColor[analysis.riskLevel] ?? ""}`}>
-                      {analysis.riskLevel}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {analysis.estimatedTime}
-                    </p>
-                  </div>
+                  {[
+                    {
+                      label: "Priority score",
+                      value: String(analysis.priorityScore),
+                      bar: analysis.priorityScore,
+                      sub: null,
+                    },
+                    {
+                      label: "Completion odds",
+                      value: `${analysis.completionProbability}%`,
+                      bar: analysis.completionProbability,
+                      sub: null,
+                    },
+                    {
+                      label: "Urgency",
+                      value: analysis.urgency,
+                      bar: null,
+                      valueClass: urgencyColor[analysis.urgency],
+                      sub: `${analysis.difficulty} difficulty`,
+                    },
+                    {
+                      label: "Risk",
+                      value: analysis.riskLevel,
+                      bar: null,
+                      valueClass: riskColor[analysis.riskLevel],
+                      sub: analysis.estimatedTime,
+                    },
+                  ].map((m) => (
+                    <div key={m.label} className="surface-elevated rounded-xl p-4">
+                      <p className="text-[10px] font-medium text-muted-foreground/50 uppercase tracking-widest mb-3">
+                        {m.label}
+                      </p>
+                      <p
+                        className={`text-[20px] font-light capitalize leading-none ${
+                          m.valueClass ?? "text-foreground"
+                        }`}
+                      >
+                        {m.value}
+                      </p>
+                      {m.bar != null && (
+                        <Progress value={m.bar} className="h-px mt-3 opacity-40" />
+                      )}
+                      {m.sub && (
+                        <p className="text-[11px] text-muted-foreground/40 mt-2 capitalize">
+                          {m.sub}
+                        </p>
+                      )}
+                    </div>
+                  ))}
                 </div>
 
                 {/* Start time */}
-                <div className="rounded-xl border border-border bg-card px-4 py-3.5 flex items-center gap-3">
-                  <Clock className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                <div className="surface-elevated rounded-xl px-4 py-3.5 flex items-center gap-3">
+                  <Clock
+                    className="h-3.5 w-3.5 text-muted-foreground/40 flex-shrink-0"
+                    strokeWidth={1.75}
+                  />
                   <div>
-                    <p className="text-xs text-muted-foreground">Recommended start</p>
-                    <p className="text-sm font-medium capitalize mt-0.5">
+                    <p className="text-[10px] text-muted-foreground/50 uppercase tracking-widest">
+                      Recommended start
+                    </p>
+                    <p className="text-[13px] font-medium capitalize mt-0.5">
                       {analysis.recommendedStartTime}
                     </p>
                   </div>
                 </div>
 
                 {/* Action steps */}
-                <div className="rounded-xl border border-border bg-card p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <ListChecks className="h-4 w-4 text-muted-foreground" />
-                    <p className="text-sm font-medium">Action steps</p>
+                <div className="surface-elevated rounded-xl p-5">
+                  <div className="flex items-center gap-2 mb-4">
+                    <ListChecks
+                      className="h-3.5 w-3.5 text-muted-foreground/40"
+                      strokeWidth={1.75}
+                    />
+                    <p className="text-[10px] font-medium text-muted-foreground/50 uppercase tracking-widest">
+                      Action steps
+                    </p>
                   </div>
-                  <ol className="space-y-2.5">
+                  <ol className="space-y-3">
                     {analysis.actionSteps.map((step, i) => (
-                      <li key={i} className="flex gap-3">
-                        <span className="flex-shrink-0 w-5 h-5 rounded-full bg-foreground/8 text-muted-foreground text-xs flex items-center justify-center font-semibold mt-px">
+                      <li key={i} className="flex gap-3.5">
+                        <span className="flex-shrink-0 w-[18px] h-[18px] rounded-full border border-border text-[10px] text-muted-foreground/50 flex items-center justify-center font-medium mt-[1px]">
                           {i + 1}
                         </span>
-                        <span className="text-sm text-muted-foreground leading-snug">{step}</span>
+                        <span className="text-[13px] text-muted-foreground/70 leading-relaxed">
+                          {step}
+                        </span>
                       </li>
                     ))}
                   </ol>
                 </div>
 
                 {/* Motivational note */}
-                <div className="rounded-xl border border-border bg-card px-4 py-3.5">
-                  <p className="text-sm text-muted-foreground italic leading-relaxed">
+                <div className="surface-elevated rounded-xl px-5 py-4">
+                  <p className="text-[13px] text-muted-foreground/60 italic leading-relaxed">
                     "{analysis.motivationalInsight}"
                   </p>
                 </div>

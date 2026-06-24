@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -48,64 +48,65 @@
   --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
   --color-sidebar-accent: hsl(var(--sidebar-accent));
   --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
-  --color-sidebar-ring: hsl(var(--sidebar-ring));
 
   --font-sans: var(--app-font-sans);
 }
 
 :root {
-  --background: 220 14% 7%;
-  --foreground: 210 16% 93%;
+  /* Layers: background → sidebar → card. Each step is slightly lighter. */
+  --background:         222 20%  5%;   /* near-black, warm-cool neutral */
+  --foreground:         210 20% 96%;   /* warm white, not pure */
 
-  --border: 220 10% 15%;
-  --input: 220 10% 14%;
-  --ring: 220 8% 55%;
+  --border:             220 12% 14%;
+  --input:              220 12% 13%;
+  --ring:               215 40% 55%;
 
-  --card: 220 12% 11%;
-  --card-foreground: 210 16% 93%;
-  --card-border: 220 10% 15%;
+  --card:               220 16% 10%;
+  --card-foreground:    210 20% 96%;
+  --card-border:        220 12% 14%;
 
-  --sidebar: 220 13% 9%;
-  --sidebar-foreground: 210 16% 93%;
-  --sidebar-border: 220 10% 13%;
-  --sidebar-primary: 220 8% 55%;
-  --sidebar-primary-foreground: 220 14% 7%;
-  --sidebar-accent: 220 12% 13%;
-  --sidebar-accent-foreground: 210 16% 93%;
-  --sidebar-ring: 220 8% 55%;
+  --sidebar:            222 22%  7%;
+  --sidebar-foreground: 210 20% 96%;
+  --sidebar-border:     220 12% 12%;
+  --sidebar-primary:    215 40% 55%;
+  --sidebar-primary-foreground: 222 20% 5%;
+  --sidebar-accent:     220 16% 11%;
+  --sidebar-accent-foreground: 210 20% 96%;
 
-  --popover: 220 12% 11%;
-  --popover-foreground: 210 16% 93%;
-  --popover-border: 220 10% 15%;
+  --popover:            220 16% 10%;
+  --popover-foreground: 210 20% 96%;
+  --popover-border:     220 12% 14%;
 
-  --primary: 220 8% 62%;
-  --primary-foreground: 220 14% 7%;
+  /* Accent: a refined, muted slate-blue. Professional, not cyberpunk. */
+  --primary:            215 50% 58%;
+  --primary-foreground: 222 20% 5%;
 
-  --secondary: 220 12% 13%;
-  --secondary-foreground: 210 16% 93%;
+  --secondary:          220 16% 11%;
+  --secondary-foreground: 210 20% 96%;
 
-  --muted: 220 12% 13%;
-  --muted-foreground: 215 8% 46%;
+  --muted:              220 16% 11%;
+  --muted-foreground:   215 10% 44%;
 
-  --accent: 220 8% 62%;
-  --accent-foreground: 220 14% 7%;
+  --accent:             215 50% 58%;
+  --accent-foreground:  222 20% 5%;
 
-  --destructive: 0 52% 48%;
-  --destructive-foreground: 210 16% 93%;
+  --destructive:        0   55% 48%;
+  --destructive-foreground: 210 20% 96%;
 
-  --success: 152 36% 42%;
-  --success-foreground: 210 16% 93%;
+  --success:            152 38% 40%;
+  --success-foreground: 210 20% 96%;
 
-  --warning: 38 66% 52%;
-  --warning-foreground: 220 14% 7%;
+  --warning:            38  65% 50%;
+  --warning-foreground: 222 20% 5%;
 
   --app-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 }
 
 @layer base {
   * {
     @apply border-border;
+    box-sizing: border-box;
   }
 
   html {
@@ -118,42 +119,82 @@
   body {
     @apply font-sans bg-background text-foreground;
     font-size: 15px;
-    line-height: 1.6;
+    line-height: 1.65;
+    letter-spacing: -0.01em;
   }
 
-  ::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+  h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.025em;
+    line-height: 1.25;
   }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
+
+  /* Refined scrollbar */
+  ::-webkit-scrollbar { width: 3px; height: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
     background: hsl(var(--border));
     border-radius: 2px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground) / 0.4);
+    background: hsl(var(--muted-foreground) / 0.35);
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.25);
+    background: hsl(var(--primary) / 0.2);
+  }
+
+  /* Datetime-local input styling */
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.6);
+    cursor: pointer;
   }
 }
 
 @layer utilities {
+  .surface {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: calc(var(--radius) + 2px);
+  }
+
+  .surface-elevated {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: calc(var(--radius) + 2px);
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.3),
+      0 4px 12px rgba(0,0,0,0.15),
+      inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+
   .page-enter {
-    animation: page-in 0.2s ease-out;
+    animation: page-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   @keyframes page-in {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
     }
+  }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--card)) 0%,
+      hsl(220 16% 13%) 50%,
+      hsl(var(--card)) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
   }
 }

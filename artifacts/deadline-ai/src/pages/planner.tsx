@@ -8,24 +8,19 @@ import {
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { format, formatDistanceToNow, isToday, isTomorrow } from "date-fns";
-import {
-  Clock,
-  Loader2,
-  CheckCircle2,
-  Circle,
-} from "lucide-react";
+import { Clock, Loader2, CheckCircle2, Circle } from "lucide-react";
 
-const priorityAccent: Record<string, string> = {
+const priorityBar: Record<string, string> = {
   critical: "bg-destructive",
   high:     "bg-warning",
-  medium:   "bg-foreground/25",
+  medium:   "bg-primary/40",
   low:      "bg-foreground/10",
 };
 
-const priorityDotColor: Record<string, string> = {
+const priorityDot: Record<string, string> = {
   critical: "bg-destructive",
   high:     "bg-warning",
-  medium:   "bg-foreground/30",
+  medium:   "bg-primary/50",
   low:      "bg-muted-foreground/30",
 };
 
@@ -34,6 +29,10 @@ function deadlineLabel(deadline: string) {
   if (isToday(d)) return "Today";
   if (isTomorrow(d)) return "Tomorrow";
   return format(d, "EEE, MMM d");
+}
+
+function SkeletonRow({ h = "h-[62px]" }: { h?: string }) {
+  return <div className={`${h} rounded-xl border border-border shimmer`} />;
 }
 
 export default function Planner() {
@@ -57,81 +56,93 @@ export default function Planner() {
 
   return (
     <AppLayout>
-      <div className="space-y-10">
+      <div className="space-y-12">
 
         {/* Header */}
         <div>
-          <p className="text-sm text-muted-foreground mb-1 font-medium">
+          <p className="text-xs font-medium tracking-widest uppercase text-muted-foreground/60 mb-2">
             {format(new Date(), "EEEE, MMMM d, yyyy")}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">Planner</h1>
+          <h1 className="text-[28px] font-light tracking-tight">Planner</h1>
         </div>
 
         {/* Today */}
         <section>
-          <div className="flex items-center gap-2.5 mb-4">
-            <h2 className="text-base font-semibold">Today's tasks</h2>
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {todayTasks?.length ?? 0}
-            </span>
+          <div className="flex items-center gap-3 mb-5">
+            <h2 className="text-[11px] font-semibold text-muted-foreground/50 uppercase tracking-widest">
+              Today's tasks
+            </h2>
+            {!loadingToday && (
+              <span className="text-[11px] text-muted-foreground/40 tabular-nums">
+                {todayTasks?.length ?? 0}
+              </span>
+            )}
           </div>
 
           {loadingToday ? (
             <div className="space-y-1.5">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-14 rounded-xl border border-border bg-card animate-pulse" />
-              ))}
+              {[1, 2, 3].map((i) => <SkeletonRow key={i} />)}
             </div>
           ) : !todayTasks?.length ? (
-            <div className="flex flex-col items-center justify-center py-12 rounded-xl border border-dashed border-border">
-              <CheckCircle2 className="h-7 w-7 text-success/40 mb-3" strokeWidth={1.5} />
-              <p className="text-sm text-muted-foreground">You're all caught up</p>
+            <div className="flex flex-col items-center justify-center py-14 rounded-xl border border-dashed border-border/50">
+              <CheckCircle2
+                className="h-6 w-6 text-success/35 mb-3"
+                strokeWidth={1.5}
+              />
+              <p className="text-sm text-muted-foreground/50">
+                You're all caught up
+              </p>
             </div>
           ) : (
             <div className="space-y-1.5">
               {todayTasks.map((task, i) => (
                 <div
                   key={task.id}
-                  className="flex items-center gap-4 rounded-xl border border-border bg-card px-4 py-3.5 hover:border-foreground/15 transition-colors duration-150"
+                  className="flex items-center gap-4 rounded-xl surface px-4 py-3.5 hover:border-foreground/15 transition-all duration-150"
+                  style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.2)" }}
                 >
-                  <span className="text-xs text-muted-foreground/40 font-mono w-4 text-right flex-shrink-0">
+                  <span className="text-[11px] text-muted-foreground/30 font-mono w-4 text-right flex-shrink-0">
                     {i + 1}
                   </span>
                   <div
-                    className={`w-0.5 h-5 rounded-full flex-shrink-0 ${
-                      priorityAccent[task.priority] ?? "bg-foreground/10"
+                    className={`w-[2px] h-5 rounded-full flex-shrink-0 ${
+                      priorityBar[task.priority] ?? "bg-foreground/10"
                     }`}
                   />
                   <button
                     onClick={() => toggleComplete(task.id, task.completed)}
-                    className="flex-shrink-0 text-muted-foreground/40 hover:text-success transition-colors duration-150"
+                    className="flex-shrink-0 text-muted-foreground/25 hover:text-success transition-colors duration-150"
                   >
                     {task.completed ? (
-                      <CheckCircle2 className="h-4 w-4 text-success" />
+                      <CheckCircle2 className="h-4 w-4 text-success/60" />
                     ) : (
                       <Circle className="h-4 w-4" />
                     )}
                   </button>
                   <div className="flex-1 min-w-0">
                     <p
-                      className={`text-sm font-medium ${
-                        task.completed ? "line-through text-muted-foreground" : "text-foreground"
+                      className={`text-[14px] font-medium leading-tight ${
+                        task.completed
+                          ? "line-through text-muted-foreground/40"
+                          : "text-foreground"
                       }`}
                     >
                       {task.title}
                     </p>
                     {task.category && (
-                      <p className="text-xs text-muted-foreground/50 mt-0.5">{task.category}</p>
+                      <p className="text-[11px] text-muted-foreground/40 mt-0.5 tracking-wide">
+                        {task.category}
+                      </p>
                     )}
                   </div>
                   <div className="text-right flex-shrink-0">
                     {task.deadline && (
-                      <p className="text-xs text-muted-foreground/60">
+                      <p className="text-[12px] text-muted-foreground/50">
                         {format(new Date(task.deadline), "h:mm a")}
                       </p>
                     )}
                     {task.estimatedHours != null && (
-                      <p className="text-xs text-muted-foreground/40">
+                      <p className="text-[11px] text-muted-foreground/30 mt-0.5">
                         {task.estimatedHours}h
                       </p>
                     )}
@@ -144,26 +155,28 @@ export default function Planner() {
 
         {/* Upcoming */}
         <section>
-          <div className="flex items-center gap-2.5 mb-4">
-            <h2 className="text-base font-semibold">Upcoming</h2>
-            <span className="text-xs text-muted-foreground/60 bg-muted/30 px-2 py-0.5 rounded-full">
+          <div className="flex items-center gap-3 mb-5">
+            <h2 className="text-[11px] font-semibold text-muted-foreground/50 uppercase tracking-widest">
+              Upcoming
+            </h2>
+            <span className="text-[11px] text-muted-foreground/30 tracking-wide">
               next 7 days
             </span>
           </div>
 
           {loadingUpcoming ? (
             <div className="space-y-1.5">
-              {[1, 2].map((i) => (
-                <div key={i} className="h-16 rounded-xl border border-border bg-card animate-pulse" />
-              ))}
+              {[1, 2].map((i) => <SkeletonRow key={i} h="h-[72px]" />)}
             </div>
           ) : !upcoming?.length ? (
-            <div className="flex flex-col items-center justify-center py-12 rounded-xl border border-dashed border-border">
-              <p className="text-sm text-muted-foreground">Clear ahead — nothing due</p>
+            <div className="flex flex-col items-center justify-center py-14 rounded-xl border border-dashed border-border/50">
+              <p className="text-sm text-muted-foreground/50">
+                Clear ahead — nothing due this week
+              </p>
             </div>
           ) : (
             <div className="relative">
-              <div className="absolute left-[11px] top-3 bottom-3 w-px bg-border" />
+              <div className="absolute left-[10px] top-4 bottom-4 w-px bg-border/60" />
               <div className="space-y-2 pl-8">
                 {upcoming.map((task) => {
                   const deadline = new Date(task.deadline!);
@@ -171,42 +184,47 @@ export default function Planner() {
                   return (
                     <div key={task.id} className="relative">
                       <div
-                        className={`absolute -left-[25px] top-4 w-2.5 h-2.5 rounded-full border-2 border-background ${
-                          priorityDotColor[task.priority] ?? "bg-muted-foreground/30"
+                        className={`absolute -left-[26px] top-[18px] w-2.5 h-2.5 rounded-full border-2 border-background ${
+                          priorityDot[task.priority] ?? "bg-muted-foreground/30"
                         }`}
                       />
-                      <div className="rounded-xl border border-border bg-card px-4 py-3.5 hover:border-foreground/15 transition-colors duration-150">
+                      <div
+                        className="surface rounded-xl px-4 py-3.5 hover:border-foreground/15 transition-all duration-150"
+                        style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.2)" }}
+                      >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-foreground truncate">
+                            <p className="text-[14px] font-medium text-foreground truncate">
                               {task.title}
                             </p>
                             {task.category && (
-                              <p className="text-xs text-muted-foreground/50 mt-0.5">
+                              <p className="text-[11px] text-muted-foreground/40 mt-0.5 tracking-wide">
                                 {task.category}
                               </p>
                             )}
                           </div>
                           <div className="text-right flex-shrink-0">
                             <p
-                              className={`text-xs font-medium ${
-                                isPast ? "text-destructive" : "text-muted-foreground"
+                              className={`text-[12px] font-medium ${
+                                isPast
+                                  ? "text-destructive/70"
+                                  : "text-muted-foreground/70"
                               }`}
                             >
                               {deadlineLabel(task.deadline!)}
                             </p>
-                            <p className="text-xs text-muted-foreground/50 mt-0.5">
+                            <p className="text-[11px] text-muted-foreground/40 mt-0.5">
                               {format(deadline, "h:mm a")}
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-3 mt-2">
-                          <span className="text-xs text-muted-foreground/50 flex items-center gap-1">
+                        <div className="flex items-center gap-4 mt-2.5">
+                          <span className="text-[11px] text-muted-foreground/40 flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             {formatDistanceToNow(deadline, { addSuffix: true })}
                           </span>
                           {task.estimatedHours != null && (
-                            <span className="text-xs text-muted-foreground/50">
+                            <span className="text-[11px] text-muted-foreground/40">
                               {task.estimatedHours}h est.
                             </span>
                           )}
