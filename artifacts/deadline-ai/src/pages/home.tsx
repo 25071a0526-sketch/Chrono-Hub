@@ -1,118 +1,151 @@
 import { AppLayout } from "@/components/layout/app-layout";
-import { useGetDailyMission, useGetTaskSummary, useGetTodayTasks } from "@workspace/api-client-react";
+import {
+  useGetDailyMission,
+  useGetTaskSummary,
+  useGetTodayTasks,
+} from "@workspace/api-client-react";
 import { format } from "date-fns";
-import { CheckCircle2, Circle, Clock, Flame, Loader2 } from "lucide-react";
+import { CheckCircle2, Circle, Clock, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
+
+const priorityAccent: Record<string, string> = {
+  critical: "bg-destructive",
+  high: "bg-warning",
+  medium: "bg-foreground/30",
+  low: "bg-foreground/15",
+};
 
 export default function Home() {
-  const { data: mission, isLoading: loadingMission } = useGetDailyMission();
-  const { data: summary, isLoading: loadingSummary } = useGetTaskSummary();
+  const { data: mission } = useGetDailyMission();
+  const { data: summary } = useGetTaskSummary();
   const { data: todayTasks, isLoading: loadingTasks } = useGetTodayTasks();
-
-  const isLoading = loadingMission || loadingSummary || loadingTasks;
-
-  if (isLoading) {
-    return (
-      <AppLayout>
-        <div className="flex h-full items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-        </div>
-      </AppLayout>
-    );
-  }
 
   return (
     <AppLayout>
-      <div className="space-y-8">
-        <header>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+      <div className="space-y-10">
+
+        {/* Header */}
+        <div>
+          <p className="text-sm text-muted-foreground mb-1 font-medium">
             {format(new Date(), "EEEE, MMMM d")}
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            {mission?.mission || "Ready to crush some deadlines?"}
           </p>
-        </header>
-
-        {mission?.topTask && (
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="flex items-center gap-2 text-sm font-medium text-primary mb-2">
-                  <Flame className="h-4 w-4" /> Highest Priority
-                </div>
-                <h2 className="text-xl font-semibold">{mission.topTask}</h2>
-                <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
-                  {mission.recommendation}
-                </p>
-              </div>
-              <Button asChild>
-                <Link href="/tasks">View Task</Link>
-              </Button>
-            </div>
-          </div>
-        )}
-
-        <div className="grid gap-6 md:grid-cols-4">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <CheckCircle2 className="h-4 w-4 text-success" /> Completed
-            </div>
-            <div className="mt-4 text-3xl font-bold">{summary?.completed || 0}</div>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Circle className="h-4 w-4 text-primary" /> Pending
-            </div>
-            <div className="mt-4 text-3xl font-bold">{summary?.pending || 0}</div>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Clock className="h-4 w-4 text-warning" /> Overdue
-            </div>
-            <div className="mt-4 text-3xl font-bold text-warning">{summary?.overdue || 0}</div>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Flame className="h-4 w-4 text-destructive" /> Critical
-            </div>
-            <div className="mt-4 text-3xl font-bold text-destructive">{summary?.critical || 0}</div>
-          </div>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground leading-tight">
+            {mission?.mission || "Good to see you."}
+          </h1>
+          {mission?.recommendation && (
+            <p className="mt-2 text-muted-foreground max-w-xl leading-relaxed">
+              {mission.recommendation}
+            </p>
+          )}
         </div>
 
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold">Today's Focus</h3>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/tasks">All Tasks</Link>
-            </Button>
-          </div>
-          <div className="space-y-3">
-            {todayTasks?.length === 0 ? (
-              <div className="text-center py-8 rounded-xl border border-dashed border-border bg-card/50">
-                <p className="text-sm text-muted-foreground">No tasks scheduled for today.</p>
+        {/* Stats row */}
+        <div className="grid grid-cols-4 gap-3">
+          {[
+            {
+              label: "Completed",
+              value: summary?.completed ?? "—",
+              color: "text-success",
+            },
+            {
+              label: "Pending",
+              value: summary?.pending ?? "—",
+              color: "text-foreground",
+            },
+            {
+              label: "Overdue",
+              value: summary?.overdue ?? "—",
+              color: summary?.overdue ? "text-destructive" : "text-foreground",
+            },
+            {
+              label: "Critical",
+              value: summary?.critical ?? "—",
+              color: summary?.critical ? "text-warning" : "text-foreground",
+            },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-border bg-card px-5 py-4"
+            >
+              <div className={`text-2xl font-semibold tabular-nums ${stat.color}`}>
+                {stat.value}
               </div>
-            ) : (
-              todayTasks?.map((task) => (
-                <div key={task.id} className="flex items-center justify-between rounded-lg border border-border bg-card p-4 hover:border-primary/50 transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-2 h-2 rounded-full ${
-                      task.priority === 'critical' ? 'bg-destructive' :
-                      task.priority === 'high' ? 'bg-warning' :
-                      task.priority === 'medium' ? 'bg-primary' : 'bg-muted-foreground'
-                    }`} />
-                    <span className="font-medium">{task.title}</span>
-                  </div>
+              <div className="text-sm text-muted-foreground mt-1">{stat.label}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Today's tasks */}
+        <div>
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="text-base font-semibold text-foreground">Today's tasks</h2>
+            <Link
+              href="/tasks"
+              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors duration-150"
+            >
+              All tasks
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {loadingTasks ? (
+            <div className="space-y-2">
+              {[1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-14 rounded-xl border border-border bg-card animate-pulse"
+                />
+              ))}
+            </div>
+          ) : !todayTasks?.length ? (
+            <div className="flex flex-col items-center justify-center py-14 rounded-xl border border-dashed border-border">
+              <CheckCircle2 className="h-7 w-7 text-success/50 mb-3" />
+              <p className="text-muted-foreground font-medium">Nothing due today</p>
+              <p className="text-sm text-muted-foreground/60 mt-1">
+                Tasks with deadlines today will appear here
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              {todayTasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="flex items-center gap-4 rounded-xl border border-border bg-card px-4 py-3.5 hover:border-foreground/20 transition-colors duration-150"
+                >
+                  <div
+                    className={`w-1 h-6 rounded-full flex-shrink-0 ${
+                      priorityAccent[task.priority] ?? "bg-foreground/20"
+                    }`}
+                  />
+                  {task.completed ? (
+                    <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0" />
+                  ) : (
+                    <Circle className="h-4 w-4 text-muted-foreground/40 flex-shrink-0" />
+                  )}
+                  <span
+                    className={`flex-1 text-sm font-medium ${
+                      task.completed
+                        ? "line-through text-muted-foreground"
+                        : "text-foreground"
+                    }`}
+                  >
+                    {task.title}
+                  </span>
+                  {task.category && (
+                    <span className="text-xs text-muted-foreground/60 hidden sm:block">
+                      {task.category}
+                    </span>
+                  )}
                   {task.deadline && (
-                    <span className="text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground flex-shrink-0">
+                      <Clock className="h-3 w-3" />
                       {format(new Date(task.deadline), "h:mm a")}
                     </span>
                   )}
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </AppLayout>

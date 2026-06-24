@@ -6,6 +6,7 @@ import {
   useUpdateTask,
   useDeleteTask,
   getListTasksQueryKey,
+  getGetTaskSummaryQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -16,9 +17,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
-  Flame,
   AlertTriangle,
-  ChevronDown,
   X,
   Loader2,
 } from "lucide-react";
@@ -44,18 +43,21 @@ import { Textarea } from "@/components/ui/textarea";
 
 type Priority = "low" | "medium" | "high" | "critical";
 
-const priorityConfig: Record<Priority, { label: string; color: string; dot: string }> = {
-  critical: { label: "Critical", color: "text-destructive", dot: "bg-destructive" },
-  high: { label: "High", color: "text-warning", dot: "bg-warning" },
-  medium: { label: "Medium", color: "text-primary", dot: "bg-primary" },
-  low: { label: "Low", color: "text-muted-foreground", dot: "bg-muted-foreground" },
+const priorityConfig: Record<
+  Priority,
+  { label: string; textColor: string; dotColor: string }
+> = {
+  critical: { label: "Critical", textColor: "text-destructive", dotColor: "bg-destructive" },
+  high:     { label: "High",     textColor: "text-warning",     dotColor: "bg-warning" },
+  medium:   { label: "Medium",   textColor: "text-foreground/60", dotColor: "bg-foreground/30" },
+  low:      { label: "Low",      textColor: "text-muted-foreground", dotColor: "bg-muted-foreground/40" },
 };
 
-function PriorityBadge({ priority }: { priority: string }) {
+function PriorityDot({ priority }: { priority: string }) {
   const cfg = priorityConfig[priority as Priority] ?? priorityConfig.medium;
   return (
-    <span className={`flex items-center gap-1.5 text-xs font-medium ${cfg.color}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
+    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${cfg.textColor}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${cfg.dotColor}`} />
       {cfg.label}
     </span>
   );
@@ -70,13 +72,7 @@ interface TaskFormValues {
   category: string;
 }
 
-function TaskDialog({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+function TaskDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const createTask = useCreateTask();
   const { toast } = useToast();
@@ -107,7 +103,7 @@ function TaskDialog({
       {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getListTasksQueryKey() });
-          qc.invalidateQueries({ queryKey: ["getTaskSummary"] });
+          qc.invalidateQueries({ queryKey: getGetTaskSummaryQueryKey() });
           toast({ title: "Task created" });
           form.reset();
           onClose();
@@ -121,25 +117,25 @@ function TaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="bg-card border-border text-foreground max-w-lg">
+      <DialogContent className="bg-card border-border text-foreground max-w-md">
         <DialogHeader>
-          <DialogTitle>New Task</DialogTitle>
+          <DialogTitle className="text-base font-semibold">New task</DialogTitle>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-1">
             <FormField
               control={form.control}
               name="title"
               rules={{ required: true }}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Title</FormLabel>
+                  <FormLabel className="text-sm text-muted-foreground">Title</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
                       placeholder="What needs to be done?"
-                      data-testid="input-task-title"
-                      className="bg-background border-border"
+                      autoFocus
+                      className="bg-background border-border h-10 text-sm"
                     />
                   </FormControl>
                 </FormItem>
@@ -150,27 +146,27 @@ function TaskDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel className="text-sm text-muted-foreground">Description</FormLabel>
                   <FormControl>
                     <Textarea
                       {...field}
-                      placeholder="Optional details..."
-                      className="bg-background border-border resize-none"
+                      placeholder="Optional context..."
+                      className="bg-background border-border resize-none text-sm"
                       rows={2}
                     />
                   </FormControl>
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               <FormField
                 control={form.control}
                 name="priority"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Priority</FormLabel>
+                    <FormLabel className="text-sm text-muted-foreground">Priority</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="bg-background border-border" data-testid="select-priority">
+                      <SelectTrigger className="bg-background border-border h-10 text-sm">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-card border-border">
@@ -188,34 +184,33 @@ function TaskDialog({
                 name="estimatedHours"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Est. Hours</FormLabel>
+                    <FormLabel className="text-sm text-muted-foreground">Est. hours</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
                         type="number"
                         min="0"
                         step="0.5"
-                        placeholder="e.g. 2"
-                        className="bg-background border-border"
+                        placeholder="2"
+                        className="bg-background border-border h-10 text-sm"
                       />
                     </FormControl>
                   </FormItem>
                 )}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               <FormField
                 control={form.control}
                 name="deadline"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Deadline</FormLabel>
+                    <FormLabel className="text-sm text-muted-foreground">Deadline</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
                         type="datetime-local"
-                        className="bg-background border-border"
-                        data-testid="input-deadline"
+                        className="bg-background border-border h-10 text-sm"
                       />
                     </FormControl>
                   </FormItem>
@@ -226,25 +221,27 @@ function TaskDialog({
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Category</FormLabel>
+                    <FormLabel className="text-sm text-muted-foreground">Category</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        placeholder="e.g. Academic"
-                        className="bg-background border-border"
+                        placeholder="Academic"
+                        className="bg-background border-border h-10 text-sm"
                       />
                     </FormControl>
                   </FormItem>
                 )}
               />
             </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="ghost" onClick={onClose}>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button type="button" variant="ghost" size="sm" onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={createTask.isPending} data-testid="button-create-task">
-                {createTask.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                Create Task
+              <Button type="submit" size="sm" disabled={createTask.isPending}>
+                {createTask.isPending && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                )}
+                Create task
               </Button>
             </div>
           </form>
@@ -270,7 +267,9 @@ export default function Tasks() {
   if (statusFilter === "completed") params.completed = true;
   if (statusFilter === "pending") params.completed = false;
 
-  const { data: tasks, isLoading } = useListTasks(params as Parameters<typeof useListTasks>[0]);
+  const { data: tasks, isLoading } = useListTasks(
+    params as Parameters<typeof useListTasks>[0]
+  );
 
   const filtered = (tasks ?? []).filter((t) =>
     t.title.toLowerCase().includes(search.toLowerCase())
@@ -282,7 +281,7 @@ export default function Tasks() {
       {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getListTasksQueryKey() });
-          qc.invalidateQueries({ queryKey: ["getTaskSummary"] });
+          qc.invalidateQueries({ queryKey: getGetTaskSummaryQueryKey() });
         },
       }
     );
@@ -294,7 +293,7 @@ export default function Tasks() {
       {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getListTasksQueryKey() });
-          qc.invalidateQueries({ queryKey: ["getTaskSummary"] });
+          qc.invalidateQueries({ queryKey: getGetTaskSummaryQueryKey() });
           toast({ title: "Task deleted" });
         },
       }
@@ -304,43 +303,52 @@ export default function Tasks() {
   return (
     <AppLayout>
       <div className="space-y-6">
+
+        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Tasks</h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              {filtered.length} task{filtered.length !== 1 ? "s" : ""}
-            </p>
+            <h1 className="text-2xl font-semibold tracking-tight">Tasks</h1>
+            {!isLoading && (
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {filtered.length} {filtered.length === 1 ? "task" : "tasks"}
+              </p>
+            )}
           </div>
-          <Button onClick={() => setDialogOpen(true)} data-testid="button-new-task">
-            <Plus className="h-4 w-4 mr-2" /> New Task
+          <Button
+            onClick={() => setDialogOpen(true)}
+            size="sm"
+            className="h-9"
+          >
+            <Plus className="h-4 w-4 mr-1.5" />
+            New task
           </Button>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3">
+        {/* Filters */}
+        <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search tasks..."
-              className="pl-9 bg-card border-border"
-              data-testid="input-search"
+              placeholder="Search..."
+              className="pl-8 h-9 bg-card border-border text-sm"
             />
             {search && (
               <button
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/60 hover:text-foreground transition-colors"
               >
-                <X className="h-3 w-3" />
+                <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
           <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-            <SelectTrigger className="w-36 bg-card border-border" data-testid="select-filter-priority">
-              <SelectValue placeholder="Priority" />
+            <SelectTrigger className="w-32 h-9 bg-card border-border text-sm">
+              <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
-              <SelectItem value="all">All Priorities</SelectItem>
+              <SelectItem value="all">All priorities</SelectItem>
               <SelectItem value="critical">Critical</SelectItem>
               <SelectItem value="high">High</SelectItem>
               <SelectItem value="medium">Medium</SelectItem>
@@ -348,31 +356,41 @@ export default function Tasks() {
             </SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-36 bg-card border-border" data-testid="select-filter-status">
-              <SelectValue placeholder="Status" />
+            <SelectTrigger className="w-32 h-9 bg-card border-border text-sm">
+              <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
-              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="all">All status</SelectItem>
               <SelectItem value="pending">Pending</SelectItem>
               <SelectItem value="completed">Completed</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
+        {/* Task list */}
         {isLoading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <div className="space-y-1.5">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="h-16 rounded-xl border border-border bg-card animate-pulse"
+              />
+            ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16 rounded-xl border border-dashed border-border">
-            <Circle className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-            <p className="text-muted-foreground font-medium">No tasks found</p>
-            <p className="text-muted-foreground/60 text-sm mt-1">
-              {search ? "Try a different search term" : "Create your first task to get started"}
+          <div className="flex flex-col items-center justify-center py-16 rounded-xl border border-dashed border-border">
+            <Circle className="h-8 w-8 text-muted-foreground/25 mb-3" />
+            <p className="text-muted-foreground font-medium">
+              {search ? "No matching tasks" : "No tasks yet"}
+            </p>
+            <p className="text-sm text-muted-foreground/60 mt-1">
+              {search
+                ? "Try a different search term"
+                : "Create your first task to get started"}
             </p>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {filtered.map((task) => {
               const isOverdue =
                 !task.completed &&
@@ -381,61 +399,61 @@ export default function Tasks() {
               return (
                 <div
                   key={task.id}
-                  data-testid={`card-task-${task.id}`}
-                  className={`group flex items-start gap-4 rounded-xl border bg-card p-4 transition-all hover:border-primary/30 ${
+                  className={`group flex items-start gap-3.5 rounded-xl border bg-card px-4 py-3.5 transition-all duration-150 ${
                     task.completed
-                      ? "border-border opacity-60"
+                      ? "border-border opacity-50"
                       : isOverdue
-                      ? "border-destructive/30"
-                      : "border-border"
+                      ? "border-destructive/25 hover:border-destructive/40"
+                      : "border-border hover:border-foreground/20"
                   }`}
                 >
                   <button
                     onClick={() => toggleComplete(task.id, task.completed)}
-                    className="mt-0.5 flex-shrink-0 text-muted-foreground hover:text-success transition-colors"
-                    data-testid={`button-toggle-${task.id}`}
+                    className="mt-0.5 flex-shrink-0 text-muted-foreground/40 hover:text-success transition-colors duration-150"
                   >
                     {task.completed ? (
-                      <CheckCircle2 className="h-5 w-5 text-success" />
+                      <CheckCircle2 className="h-4.5 w-4.5 text-success" />
                     ) : (
-                      <Circle className="h-5 w-5" />
+                      <Circle className="h-[18px] w-[18px]" />
                     )}
                   </button>
+
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p
-                          className={`font-medium leading-snug ${
-                            task.completed ? "line-through text-muted-foreground" : ""
-                          }`}
-                        >
-                          {task.title}
-                        </p>
-                        {task.description && (
-                          <p className="text-sm text-muted-foreground mt-1 line-clamp-1">
-                            {task.description}
-                          </p>
-                        )}
-                      </div>
+                      <p
+                        className={`text-sm font-medium leading-snug ${
+                          task.completed
+                            ? "line-through text-muted-foreground"
+                            : "text-foreground"
+                        }`}
+                      >
+                        {task.title}
+                      </p>
                       <button
                         onClick={() => handleDelete(task.id)}
-                        className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all flex-shrink-0"
-                        data-testid={`button-delete-${task.id}`}
+                        className="opacity-0 group-hover:opacity-100 text-muted-foreground/40 hover:text-destructive transition-all duration-150 flex-shrink-0 mt-0.5"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <div className="flex flex-wrap items-center gap-4 mt-2">
-                      <PriorityBadge priority={task.priority} />
+                    {task.description && (
+                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
+                        {task.description}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-3 mt-2">
+                      <PriorityDot priority={task.priority} />
                       {task.category && (
-                        <span className="text-xs text-muted-foreground bg-muted/30 px-2 py-0.5 rounded-full">
+                        <span className="text-xs text-muted-foreground/60">
                           {task.category}
                         </span>
                       )}
                       {task.deadline && (
                         <span
                           className={`flex items-center gap-1 text-xs ${
-                            isOverdue ? "text-destructive" : "text-muted-foreground"
+                            isOverdue
+                              ? "text-destructive"
+                              : "text-muted-foreground/60"
                           }`}
                         >
                           {isOverdue ? (
@@ -443,13 +461,13 @@ export default function Tasks() {
                           ) : (
                             <Clock className="h-3 w-3" />
                           )}
-                          {isOverdue ? "Overdue — " : ""}
+                          {isOverdue ? "Overdue · " : ""}
                           {format(new Date(task.deadline), "MMM d, h:mm a")}
                         </span>
                       )}
-                      {task.estimatedHours && (
-                        <span className="text-xs text-muted-foreground">
-                          {task.estimatedHours}h estimated
+                      {task.estimatedHours != null && (
+                        <span className="text-xs text-muted-foreground/60">
+                          {task.estimatedHours}h
                         </span>
                       )}
                     </div>

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -54,107 +54,106 @@
 }
 
 :root {
-  --background: 222 12% 8%;
-  --foreground: 210 17% 95%;
+  --background: 220 14% 7%;
+  --foreground: 210 16% 93%;
 
-  --border: 220 10% 16%;
-  --input: 220 10% 16%;
-  --ring: 220 9% 60%;
+  --border: 220 10% 15%;
+  --input: 220 10% 14%;
+  --ring: 220 8% 55%;
 
-  --card: 220 13% 13%;
-  --card-foreground: 210 17% 95%;
-  --card-border: 220 10% 16%;
+  --card: 220 12% 11%;
+  --card-foreground: 210 16% 93%;
+  --card-border: 220 10% 15%;
 
-  --sidebar: 220 11% 11%;
-  --sidebar-foreground: 210 17% 95%;
-  --sidebar-border: 220 10% 16%;
-  --sidebar-primary: 220 9% 60%;
-  --sidebar-primary-foreground: 222 12% 8%;
-  --sidebar-accent: 220 13% 13%;
-  --sidebar-accent-foreground: 210 17% 95%;
-  --sidebar-ring: 220 9% 60%;
+  --sidebar: 220 13% 9%;
+  --sidebar-foreground: 210 16% 93%;
+  --sidebar-border: 220 10% 13%;
+  --sidebar-primary: 220 8% 55%;
+  --sidebar-primary-foreground: 220 14% 7%;
+  --sidebar-accent: 220 12% 13%;
+  --sidebar-accent-foreground: 210 16% 93%;
+  --sidebar-ring: 220 8% 55%;
 
-  --popover: 220 13% 13%;
-  --popover-foreground: 210 17% 95%;
-  --popover-border: 220 10% 16%;
+  --popover: 220 12% 11%;
+  --popover-foreground: 210 16% 93%;
+  --popover-border: 220 10% 15%;
 
-  --primary: 220 9% 60%;
-  --primary-foreground: 222 12% 8%;
+  --primary: 220 8% 62%;
+  --primary-foreground: 220 14% 7%;
 
-  --secondary: 220 11% 11%;
-  --secondary-foreground: 210 17% 95%;
+  --secondary: 220 12% 13%;
+  --secondary-foreground: 210 16% 93%;
 
-  --muted: 220 13% 13%;
-  --muted-foreground: 215 10% 50%;
+  --muted: 220 12% 13%;
+  --muted-foreground: 215 8% 46%;
 
-  --accent: 220 9% 60%;
-  --accent-foreground: 222 12% 8%;
+  --accent: 220 8% 62%;
+  --accent-foreground: 220 14% 7%;
 
-  --destructive: 0 55% 50%;
-  --destructive-foreground: 210 17% 95%;
+  --destructive: 0 52% 48%;
+  --destructive-foreground: 210 16% 93%;
 
-  --success: 152 40% 45%;
-  --success-foreground: 210 17% 95%;
+  --success: 152 36% 42%;
+  --success-foreground: 210 16% 93%;
 
-  --warning: 38 70% 55%;
-  --warning-foreground: 222 12% 8%;
+  --warning: 38 66% 52%;
+  --warning-foreground: 220 14% 7%;
 
-  --app-font-sans: 'Inter', sans-serif;
-  --radius: 0.5rem;
-}
-
-.dark {
-  --background: 222 12% 8%;
-  --foreground: 210 17% 95%;
-
-  --border: 220 10% 16%;
-  --input: 220 10% 16%;
-  --ring: 220 9% 60%;
-
-  --card: 220 13% 13%;
-  --card-foreground: 210 17% 95%;
-  --card-border: 220 10% 16%;
-
-  --sidebar: 220 11% 11%;
-  --sidebar-foreground: 210 17% 95%;
-  --sidebar-border: 220 10% 16%;
-  --sidebar-primary: 220 9% 60%;
-  --sidebar-primary-foreground: 222 12% 8%;
-  --sidebar-accent: 220 13% 13%;
-  --sidebar-accent-foreground: 210 17% 95%;
-  --sidebar-ring: 220 9% 60%;
-
-  --popover: 220 13% 13%;
-  --popover-foreground: 210 17% 95%;
-  --popover-border: 220 10% 16%;
-
-  --primary: 220 9% 60%;
-  --primary-foreground: 222 12% 8%;
-
-  --secondary: 220 11% 11%;
-  --secondary-foreground: 210 17% 95%;
-
-  --muted: 220 13% 13%;
-  --muted-foreground: 215 10% 50%;
-
-  --accent: 220 9% 60%;
-  --accent-foreground: 222 12% 8%;
-
-  --destructive: 0 55% 50%;
-  --destructive-foreground: 210 17% 95%;
-
-  --success: 152 40% 45%;
-  --success-foreground: 210 17% 95%;
-
-  --warning: 38 70% 55%;
-  --warning-foreground: 222 12% 8%;
+  --app-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --radius: 0.625rem;
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+
+  html {
+    font-feature-settings: 'cv01', 'cv03', 'cv04', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans bg-background text-foreground;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 2px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.4);
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+  }
+}
+
+@layer utilities {
+  .page-enter {
+    animation: page-in 0.2s ease-out;
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
