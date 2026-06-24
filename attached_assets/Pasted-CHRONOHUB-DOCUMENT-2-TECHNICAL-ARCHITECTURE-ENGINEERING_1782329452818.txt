@@ -1,0 +1,503 @@
+CHRONOHUB
+
+DOCUMENT 2 — TECHNICAL ARCHITECTURE & ENGINEERING SPECIFICATION
+
+ENGINEERING PHILOSOPHY
+
+Build like a Senior Software Engineer.
+
+Not like an AI code generator.
+
+Every file must exist for a reason.
+
+Every component must solve a problem.
+
+Every API should justify its existence.
+
+If something is unnecessary,
+
+remove it.
+
+⸻
+
+PRIMARY OBJECTIVE
+
+Build a lightweight, production-quality MVP that is:
+
+Fast
+
+Beautiful
+
+Stable
+
+Readable
+
+Hackathon-ready
+
+The project must be understandable by judges within five minutes.
+
+⸻
+
+TECHNOLOGY STACK
+
+Framework
+
+Next.js (App Router)
+
+Language
+
+TypeScript
+
+Styling
+
+Tailwind CSS
+
+Icons
+
+Lucide React
+
+Animations
+
+Framer Motion (minimal usage only)
+
+AI
+
+Google Gemini 2.5 Flash (or latest stable Flash model)
+
+Deployment
+
+Replit Deployments / Vercel compatible
+
+⸻
+
+PROJECT STRUCTURE
+
+Keep the structure minimal.
+
+app/
+
+components/
+
+lib/
+
+types/
+
+public/
+
+Do NOT create unnecessary folders.
+
+⸻
+
+MAIN MODULES
+
+Home
+
+Tasks
+
+AI Analysis
+
+Planner
+
+Insights
+
+Settings
+
+These are the only primary modules.
+
+⸻
+
+COMPONENT PHILOSOPHY
+
+Every component must be reusable.
+
+Examples
+
+Navbar
+
+Sidebar
+
+TaskCard
+
+MissionCard
+
+Timeline
+
+ProgressRing
+
+AIRecommendation
+
+InsightCard
+
+Modal
+
+SearchBar
+
+Button
+
+Input
+
+Dialog
+
+Loader
+
+Nothing else unless required.
+
+⸻
+
+NAVIGATION
+
+Desktop
+
+Left sidebar
+
+Top header
+
+Main content
+
+Mobile
+
+Bottom navigation
+
+Floating Add Task Button
+
+⸻
+
+STATE MANAGEMENT
+
+Keep it simple.
+
+Use React state and Context.
+
+Avoid Redux.
+
+Avoid Zustand unless absolutely necessary.
+
+⸻
+
+DATA STORAGE
+
+Do NOT use
+
+Firebase
+
+Supabase
+
+MongoDB
+
+PostgreSQL
+
+Authentication
+
+Cloud storage
+
+Store data locally (browser storage) for the hackathon MVP.
+
+The focus is AI, not persistence.
+
+⸻
+
+GEMINI INTEGRATION
+
+Gemini is the intelligence layer.
+
+Never expose the API key.
+
+Store it in environment variables.
+
+⸻
+
+AI CAPABILITIES
+
+Analyze Task
+
+Priority
+
+Urgency
+
+Difficulty
+
+Estimated Completion Time
+
+Completion Probability
+
+Risk Level
+
+Best Focus Window
+
+Three Action Steps
+
+Motivational Insight
+
+Daily Mission
+
+Productivity Recommendation
+
+All responses must be structured JSON.
+
+Never plain paragraphs.
+
+⸻
+
+API DESIGN
+
+Keep APIs minimal.
+
+POST /api/analyze
+
+Analyzes one task.
+
+POST /api/analyze-batch
+
+Analyzes all current tasks and generates:
+
+Today’s Mission
+
+Recommended execution order
+
+Risk summary
+
+AI insights
+
+No additional APIs unless absolutely required.
+
+⸻
+
+ERROR HANDLING
+
+Handle
+
+Invalid input
+
+Missing fields
+
+Gemini timeout
+
+Network failure
+
+Rate limits
+
+Malformed AI responses
+
+Display elegant error messages.
+
+Never crash the interface.
+
+⸻
+
+PERFORMANCE
+
+Lazy-load heavy components.
+
+Avoid unnecessary re-renders.
+
+Use loading skeletons.
+
+Keep bundle size small.
+
+Fast first paint.
+
+⸻
+
+RESPONSIVENESS
+
+Desktop first.
+
+Tablet optimized.
+
+Mobile polished.
+
+No broken layouts.
+
+⸻
+
+ACCESSIBILITY
+
+Keyboard navigation.
+
+Proper labels.
+
+Readable contrast.
+
+Large click targets.
+
+⸻
+
+SECURITY
+
+Environment variables only.
+
+Validate every request.
+
+Sanitize all input.
+
+Never trust client data.
+
+⸻
+
+CODE QUALITY
+
+Type-safe.
+
+Readable.
+
+Reusable.
+
+Consistent naming.
+
+No duplicate logic.
+
+Minimal comments.
+
+Self-explanatory architecture.
+
+⸻
+
+AI RESPONSE FORMAT
+
+Gemini should return structured JSON similar to:
+
+{
+“priority”: “Critical”,
+“urgencyScore”: 92,
+“estimatedTime”: “2 hours”,
+“difficulty”: “High”,
+“completionProbability”: 88,
+“bestFocusWindow”: “7:00 PM – 9:00 PM”,
+“riskLevel”: “Medium”,
+“actionSteps”: [
+“…”,
+“…”,
+“…”
+],
+“motivation”: “…”,
+“dailyMission”: “…”,
+“reason”: “…”
+}
+
+The frontend should only render this data.
+
+No additional calculations on the client.
+
+⸻
+
+USER FLOW
+
+Launch
+
+↓
+
+Home
+
+↓
+
+Quick Add Task
+
+↓
+
+Gemini Analysis
+
+↓
+
+Task Added
+
+↓
+
+AI Recommendation
+
+↓
+
+Planner
+
+↓
+
+Task Completion
+
+↓
+
+Insights Updated
+
+Simple.
+
+Linear.
+
+No confusion.
+
+⸻
+
+DEMO FLOW
+
+Open ChronoHub.
+
+Add a realistic task.
+
+Watch AI analyze instantly.
+
+Open AI Analysis page.
+
+Show Planner.
+
+Complete a task.
+
+Insights update automatically.
+
+Entire demo should finish within 3–4 minutes.
+
+⸻
+
+THINGS NEVER TO BUILD
+
+Authentication
+
+Payment systems
+
+Notifications backend
+
+Chatbot interface
+
+Complex analytics
+
+Large databases
+
+Admin dashboards
+
+Team collaboration
+
+Social features
+
+These add complexity without increasing hackathon value.
+
+⸻
+
+FINAL ENGINEERING CHECKLIST
+
+✓ Clean architecture
+
+✓ Professional UI
+
+✓ Fast loading
+
+✓ Responsive
+
+✓ Minimal dependencies
+
+✓ Gemini integrated
+
+✓ No TypeScript errors
+
+✓ No console errors
+
+✓ No placeholder text
+
+✓ No fake statistics
+
+✓ Production-ready folder structure
+
+✓ Easy to explain during judging
+
+⸻
+
+FINAL PRINCIPLE
+
+ChronoHub should feel like a polished productivity product that intelligently helps users make better decisions under time pressure.
+
+The codebase should be simple enough that a judge can understand it quickly, yet polished enough to feel like a startup MVP rather than a student assignment.
