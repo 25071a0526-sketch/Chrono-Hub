@@ -14,14 +14,14 @@ const priorityBar: Record<string, string> = {
   critical: "bg-destructive",
   high:     "bg-warning",
   medium:   "bg-primary/40",
-  low:      "bg-foreground/10",
+  low:      "bg-[hsl(225,55%,38%)]",
 };
 
 const priorityDot: Record<string, string> = {
   critical: "bg-destructive",
   high:     "bg-warning",
   medium:   "bg-primary/50",
-  low:      "bg-muted-foreground/30",
+  low:      "bg-[hsl(225,55%,38%)]",
 };
 
 function deadlineLabel(deadline: string) {

@@ -63,10 +63,10 @@ Respond with this exact JSON structure:
 }`;
 
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-2.0-flash",
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
-      maxOutputTokens: 8192,
+      maxOutputTokens: 2048,
       responseMimeType: "application/json",
     },
   });
@@ -115,10 +115,10 @@ Respond with this exact JSON structure:
 }`;
 
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-2.0-flash",
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
-      maxOutputTokens: 8192,
+      maxOutputTokens: 1024,
       responseMimeType: "application/json",
     },
   });
@@ -168,10 +168,10 @@ Respond with this exact JSON structure:
 }`;
 
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model: "gemini-2.0-flash",
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
-      maxOutputTokens: 8192,
+      maxOutputTokens: 1024,
       responseMimeType: "application/json",
     },
   });

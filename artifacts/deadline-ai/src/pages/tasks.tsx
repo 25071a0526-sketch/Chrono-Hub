@@ -53,10 +53,10 @@ const priorityConfig: Record<
   Priority,
   { label: string; text: string; dot: string }
 > = {
-  critical: { label: "Critical", text: "text-destructive",        dot: "bg-destructive" },
-  high:     { label: "High",     text: "text-warning",            dot: "bg-warning" },
-  medium:   { label: "Medium",   text: "text-primary/70",         dot: "bg-primary/50" },
-  low:      { label: "Low",      text: "text-muted-foreground/60", dot: "bg-muted-foreground/30" },
+  critical: { label: "Critical", text: "text-destructive",              dot: "bg-destructive" },
+  high:     { label: "High",     text: "text-warning",                  dot: "bg-warning" },
+  medium:   { label: "Medium",   text: "text-primary/70",               dot: "bg-primary/50" },
+  low:      { label: "Low",      text: "text-[hsl(225,55%,55%)]",       dot: "bg-[hsl(225,55%,38%)]" },
 };
 
 function PriorityPill({ priority }: { priority: string }) {
