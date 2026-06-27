@@ -15,6 +15,19 @@ function buildTaskContext(tasks: typeof tasksTable.$inferSelect[]) {
     .join("\n");
 }
 
+/** Returns true when the error is a Gemini quota / rate-limit / service error */
+function isGeminiTransient(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return (
+    msg.includes("429") ||
+    msg.includes("503") ||
+    msg.includes("RESOURCE_EXHAUSTED") ||
+    msg.includes("quota") ||
+    msg.includes("unavailable")
+  );
+}
+
+/* ── /ai/analyze/:taskId ─────────────────────────────────────────── */
 router.get("/ai/analyze/:taskId", async (req, res): Promise<void> => {
   const params = AnalyzeTaskParams.safeParse(req.params);
   if (!params.success) {
@@ -62,28 +75,49 @@ Respond with this exact JSON structure:
   "explanation": <one paragraph explanation of your analysis, max 50 words>
 }`;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.0-flash",
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      maxOutputTokens: 2048,
-      responseMimeType: "application/json",
-    },
-  });
-
-  const text = response.text ?? "{}";
-  let analysis;
+  let analysis: Record<string, unknown>;
   try {
-    analysis = JSON.parse(text);
-  } catch {
-    res.status(500).json({ error: "Failed to parse AI response" });
-    return;
+    const response = await ai.models.generateContent({
+      model: "gemini-2.0-flash",
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: { maxOutputTokens: 2048, responseMimeType: "application/json" },
+    });
+    const text = response.text ?? "{}";
+    try {
+      analysis = JSON.parse(text);
+    } catch {
+      analysis = {};
+    }
+  } catch (err) {
+    req.log.warn({ err }, "Gemini unavailable for task analysis — returning defaults");
+    // Return a sensible default so the frontend never sees a non-200
+    const priorityScores: Record<string, number> = { critical: 90, high: 70, medium: 50, low: 30 };
+    const defaultScore = priorityScores[task.priority] ?? 50;
+    const isOverdue = deadline && deadline < now;
+    analysis = {
+      priorityScore: defaultScore,
+      urgency: task.priority,
+      difficulty: "moderate",
+      estimatedTime: task.estimatedHours ? `${task.estimatedHours} hours` : "unknown",
+      completionProbability: isOverdue ? 45 : 75,
+      riskLevel: isOverdue ? "high" : task.priority === "critical" ? "high" : "medium",
+      recommendedStartTime: "now",
+      actionSteps: [
+        "Break the task into smaller, manageable steps",
+        "Set a 25-minute focused work session to start",
+        "Review progress and adjust approach as needed",
+      ],
+      motivationalInsight: "Every step forward, no matter how small, builds momentum.",
+      explanation:
+        "AI analysis is temporarily unavailable. This is a default assessment based on task priority and deadline.",
+    };
   }
 
   res.json({ taskId: task.id, ...analysis });
 });
 
-router.get("/ai/daily-mission", async (_req, res): Promise<void> => {
+/* ── /ai/daily-mission ───────────────────────────────────────────── */
+router.get("/ai/daily-mission", async (req, res): Promise<void> => {
   const tasks = await db
     .select()
     .from(tasksTable)
@@ -114,28 +148,39 @@ Respond with this exact JSON structure:
   "motivationalQuote": <a short motivational quote or insight, max 20 words>
 }`;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.0-flash",
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      maxOutputTokens: 1024,
-      responseMimeType: "application/json",
-    },
-  });
-
-  const text = response.text ?? "{}";
-  let mission;
+  let mission: Record<string, unknown>;
   try {
-    mission = JSON.parse(text);
-  } catch {
-    res.status(500).json({ error: "Failed to parse AI response" });
-    return;
+    const response = await ai.models.generateContent({
+      model: "gemini-2.0-flash",
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: { maxOutputTokens: 1024, responseMimeType: "application/json" },
+    });
+    const text = response.text ?? "{}";
+    try {
+      mission = JSON.parse(text);
+    } catch {
+      mission = {};
+    }
+  } catch (err) {
+    req.log.warn({ err: isGeminiTransient(err) ? "quota/rate-limit" : err }, "Gemini unavailable for daily mission — returning defaults");
+    mission = {
+      mission: topTask
+        ? `Focus on "${topTask.title}" and move your most important work forward today.`
+        : "Focus on your highest-priority tasks and make meaningful progress today.",
+      topTask: topTask?.title ?? null,
+      recommendation: topTask
+        ? `Start with "${topTask.title}" — your highest-priority item. Block focused time now.`
+        : "Prioritise the most impactful task first and protect your focus time.",
+      focusTime: "90 minutes",
+      motivationalQuote: "Progress, not perfection. One step at a time.",
+    };
   }
 
   res.json(mission);
 });
 
-router.get("/ai/insights", async (_req, res): Promise<void> => {
+/* ── /ai/insights ────────────────────────────────────────────────── */
+router.get("/ai/insights", async (req, res): Promise<void> => {
   const allTasks = await db.select().from(tasksTable);
   const completed = allTasks.filter((t) => t.completed);
   const pending = allTasks.filter((t) => !t.completed);
@@ -167,22 +212,40 @@ Respond with this exact JSON structure:
   "aiSummary": <one paragraph summary of productivity patterns, max 60 words>
 }`;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.0-flash",
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      maxOutputTokens: 1024,
-      responseMimeType: "application/json",
-    },
-  });
-
-  const text = response.text ?? "{}";
-  let insights;
+  let insights: Record<string, unknown>;
   try {
-    insights = JSON.parse(text);
-  } catch {
-    res.status(500).json({ error: "Failed to parse AI response" });
-    return;
+    const response = await ai.models.generateContent({
+      model: "gemini-2.0-flash",
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: { maxOutputTokens: 1024, responseMimeType: "application/json" },
+    });
+    const text = response.text ?? "{}";
+    try {
+      insights = JSON.parse(text);
+    } catch {
+      insights = {};
+    }
+  } catch (err) {
+    req.log.warn({ err: isGeminiTransient(err) ? "quota/rate-limit" : err }, "Gemini unavailable for insights — returning defaults");
+    const total = allTasks.length;
+    const completionRate = total > 0 ? Math.round((completed.length / total) * 100) : 0;
+    const trend = completionRate >= 70 ? "improving" : completionRate >= 40 ? "stable" : "declining";
+    const consistency = completionRate >= 75 ? "good" : completionRate >= 50 ? "fair" : "poor";
+    insights = {
+      productivityScore: completionRate,
+      weeklyTrend: trend,
+      completedThisWeek,
+      averageCompletionTime: "unknown",
+      consistency,
+      suggestions: [
+        "Break large tasks into smaller, time-boxed chunks to improve completion rate",
+        "Review and prioritise your task list every morning to stay on track",
+        "Mark tasks complete promptly to maintain an accurate picture of progress",
+      ],
+      aiSummary:
+        `You have completed ${completed.length} of ${total} tasks (${completionRate}% completion rate). ` +
+        "Keep working through your list in priority order to build momentum.",
+    };
   }
 
   res.json(insights);
