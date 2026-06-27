@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,450;0,14..32,500;0,14..32,600;1,14..32,400&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -6,101 +6,106 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
+  --color-background:          hsl(var(--background));
+  --color-foreground:          hsl(var(--foreground));
+  --color-border:              hsl(var(--border));
+  --color-input:               hsl(var(--input));
+  --color-ring:                hsl(var(--ring));
 
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-card-border: hsl(var(--card-border));
+  --color-card:                hsl(var(--card));
+  --color-card-foreground:     hsl(var(--card-foreground));
 
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-popover-border: hsl(var(--popover-border));
+  --color-popover:             hsl(var(--popover));
+  --color-popover-foreground:  hsl(var(--popover-foreground));
 
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary:             hsl(var(--primary));
+  --color-primary-foreground:  hsl(var(--primary-foreground));
 
-  --color-secondary: hsl(var(--secondary));
+  --color-secondary:           hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
 
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted:               hsl(var(--muted));
+  --color-muted-foreground:    hsl(var(--muted-foreground));
 
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent:              hsl(var(--accent));
+  --color-accent-foreground:   hsl(var(--accent-foreground));
 
-  --color-destructive: hsl(var(--destructive));
+  --color-destructive:         hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
 
-  --color-success: hsl(var(--success));
-  --color-success-foreground: hsl(var(--success-foreground));
+  --color-success:             hsl(var(--success));
+  --color-success-foreground:  hsl(var(--success-foreground));
 
-  --color-warning: hsl(var(--warning));
-  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-warning:             hsl(var(--warning));
+  --color-warning-foreground:  hsl(var(--warning-foreground));
 
-  --color-sidebar: hsl(var(--sidebar));
-  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
-  --color-sidebar-border: hsl(var(--sidebar-border));
-  --color-sidebar-primary: hsl(var(--sidebar-primary));
-  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
-  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar:             hsl(var(--sidebar));
+  --color-sidebar-foreground:  hsl(var(--sidebar-foreground));
+  --color-sidebar-border:      hsl(var(--sidebar-border));
+  --color-sidebar-accent:      hsl(var(--sidebar-accent));
   --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-primary:     hsl(var(--sidebar-primary));
 
   --font-sans: var(--app-font-sans);
 }
 
+/* ─────────────────────────────────────────────────────
+   Apple-inspired Space Gray / Ash Gray light palette
+   ───────────────────────────────────────────────────── */
 :root {
-  /* Layers: background → sidebar → card. Each step is slightly lighter. */
-  --background:         222 20%  5%;   /* near-black, warm-cool neutral */
-  --foreground:         210 20% 96%;   /* warm white, not pure */
+  /* Background layers — warm ash gray, inspired by Apple system backgrounds */
+  --background:              42  8% 91%;   /* #E8E8E5 warm ash gray */
+  --foreground:             240  5% 12%;   /* #1C1C1E near black */
 
-  --border:             220 12% 14%;
-  --input:              220 12% 13%;
-  --ring:               215 40% 55%;
+  /* Cards float above the background */
+  --card:                    40 11% 96%;   /* #F5F5F3 soft frost gray */
+  --card-foreground:        240  5% 12%;
 
-  --card:               220 16% 10%;
-  --card-foreground:    210 20% 96%;
-  --card-border:        220 12% 14%;
+  /* Inputs */
+  --input:                   40  8% 90%;
+  --ring:                   220  8% 62%;   /* titanium ring */
+  --border:                  40  5% 83%;   /* #D5D5D2 very subtle warm gray */
 
-  --sidebar:            222 22%  7%;
-  --sidebar-foreground: 210 20% 96%;
-  --sidebar-border:     220 12% 12%;
-  --sidebar-primary:    215 40% 55%;
-  --sidebar-primary-foreground: 222 20% 5%;
-  --sidebar-accent:     220 16% 11%;
-  --sidebar-accent-foreground: 210 20% 96%;
+  /* Sidebar — slightly cooler/darker than the main background (macOS convention) */
+  --sidebar:                 36  6% 86%;   /* #DCDCDA stone gray */
+  --sidebar-foreground:     240  5% 12%;
+  --sidebar-border:          40  5% 80%;
+  --sidebar-primary:        220  8% 45%;   /* titanium active */
+  --sidebar-accent:          36  6% 82%;   /* pressed state */
+  --sidebar-accent-foreground: 240 5% 12%;
 
-  --popover:            220 16% 10%;
-  --popover-foreground: 210 20% 96%;
-  --popover-border:     220 12% 14%;
+  /* Popovers match cards */
+  --popover:                 40 11% 96%;
+  --popover-foreground:     240  5% 12%;
 
-  /* Accent: a refined, muted slate-blue. Professional, not cyberpunk. */
-  --primary:            215 50% 58%;
-  --primary-foreground: 222 20% 5%;
+  /* Primary / accent — Titanium Gray (Apple system gray) */
+  --primary:                220  8% 45%;   /* #697280 titanium */
+  --primary-foreground:      40 11% 96%;
 
-  --secondary:          220 16% 11%;
-  --secondary-foreground: 210 20% 96%;
+  /* Secondary — slightly cool gray tint */
+  --secondary:               40  6% 89%;
+  --secondary-foreground:   240  5% 12%;
 
-  --muted:              220 16% 11%;
-  --muted-foreground:   215 10% 44%;
+  /* Muted */
+  --muted:                   40  6% 89%;
+  --muted-foreground:       220  5% 48%;   /* #757580 muted slate gray */
 
-  --accent:             215 50% 58%;
-  --accent-foreground:  222 20% 5%;
+  /* Accent matches primary (titanium) */
+  --accent:                 220  8% 45%;
+  --accent-foreground:       40 11% 96%;
 
-  --destructive:        0   55% 48%;
-  --destructive-foreground: 210 20% 96%;
+  /* Semantic colors — muted, professional, not loud */
+  --destructive:              0 58% 40%;   /* muted crimson */
+  --destructive-foreground:  40 11% 96%;
 
-  --success:            152 38% 40%;
-  --success-foreground: 210 20% 96%;
+  --success:                152 40% 35%;   /* muted emerald */
+  --success-foreground:      40 11% 96%;
 
-  --warning:            38  65% 50%;
-  --warning-foreground: 222 20% 5%;
+  --warning:                 35 75% 42%;   /* soft amber */
+  --warning-foreground:      40 11% 96%;
 
-  --app-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --radius: 0.5rem;
+  --app-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --radius: 0.625rem;
 }
 
 @layer base {
@@ -118,81 +123,81 @@
 
   body {
     @apply font-sans bg-background text-foreground;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 450;
-    line-height: 1.65;
-    letter-spacing: -0.01em;
+    line-height: 1.6;
+    letter-spacing: -0.008em;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-weight: 500;
-    letter-spacing: -0.025em;
-    line-height: 1.25;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: hsl(240 5% 10%);
   }
 
-  /* Refined scrollbar */
-  ::-webkit-scrollbar { width: 3px; height: 3px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--border));
-    border-radius: 2px;
+  /* macOS-style scrollbar — minimal, unobtrusive */
+  ::-webkit-scrollbar         { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track   { background: transparent; }
+  ::-webkit-scrollbar-thumb   {
+    background: hsl(40 5% 72%);
+    border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground) / 0.35);
+    background: hsl(220 5% 62%);
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.2);
+    background: hsl(220 8% 45% / 0.15);
   }
 
-  /* Datetime-local input styling */
+  /* Datetime-local input */
   input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-    filter: invert(0.6);
+    filter: opacity(0.45);
     cursor: pointer;
   }
 }
 
 @layer utilities {
+  /* Flat card — sits at card level */
   .surface {
     background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
     border-radius: calc(var(--radius) + 2px);
   }
 
+  /* Elevated card — layered, macOS-quality shadow */
   .surface-elevated {
     background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
     border-radius: calc(var(--radius) + 2px);
     box-shadow:
-      0 1px 2px rgba(0,0,0,0.3),
-      0 4px 12px rgba(0,0,0,0.15),
-      inset 0 1px 0 rgba(255,255,255,0.03);
+      0 1px 1px rgba(0, 0, 0, 0.04),
+      0 2px 6px rgba(0, 0, 0, 0.05),
+      0 6px 16px rgba(0, 0, 0, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
   }
 
+  /* Page entrance animation */
   .page-enter {
-    animation: page-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: page-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   @keyframes page-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0);   }
   }
 
+  /* Skeleton shimmer — light theme variant */
   .shimmer {
     background: linear-gradient(
       90deg,
-      hsl(var(--card)) 0%,
-      hsl(220 16% 13%) 50%,
-      hsl(var(--card)) 100%
+      hsl(40 8% 90%)  0%,
+      hsl(40 8% 93%) 50%,
+      hsl(40 8% 90%) 100%
     );
     background-size: 200% 100%;
-    animation: shimmer 1.6s ease-in-out infinite;
+    animation: shimmer 1.5s ease-in-out infinite;
   }
 
   @keyframes shimmer {
